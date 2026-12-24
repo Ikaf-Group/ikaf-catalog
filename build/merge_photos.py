@@ -807,10 +807,13 @@ def main():
         if os.path.exists(npf) else set()
     # كمان ملف نصي بسيط: كود في كل سطر (أسهل في التعديل من GitHub)
     npt = os.path.join(ROOT, "build", "new_products.txt")
+    new_prefixes = ()   # سطر زي 144* = أي كود بيبدأ بـ 144 (خامة كاملة)، حتى اللي ييجي في تقارير جاية
     if os.path.exists(npt):
-        newp |= set(re.findall(r"0*(1\d{13})", open(npt, encoding="utf-8").read()))
+        npt_text = open(npt, encoding="utf-8").read()
+        newp |= set(re.findall(r"0*(1\d{13})", npt_text))
+        new_prefixes = tuple(re.findall(r"^\s*(1\d{2,12})\*", npt_text, re.M))
     for it in items + lowlist:   # الكروت وجدول أقل من 20 درزن
-        if it["c"] in newp:
+        if it["c"] in newp or (len(it["c"]) == 14 and it["c"].startswith(new_prefixes)):
             it["n"] = 1
         else:
             it.pop("n", None)
